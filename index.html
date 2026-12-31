@@ -4,128 +4,201 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StockFlow MX | Almacén y Tienda</title>
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/html5-qrcode" defer></script>
   <style>
-    body { background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; }
-    .btn { border-radius: 0.5rem; padding: 0.5rem 0.85rem; font-weight: 600; transition: 0.15s; }
-    .btn:active { transform: scale(0.98); }
+    :root {
+      --bg: #090d16;
+      --panel: #111827;
+      --panel-2: #0f172a;
+      --border: #1f2937;
+      --accent: #10b981;
+    }
+    body {
+      background: radial-gradient(circle at top, #111c33 0%, var(--bg) 55%);
+      color: #f3f4f6;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .sf-card {
+      background: linear-gradient(180deg, rgba(17,24,39,0.96) 0%, rgba(12,18,30,0.96) 100%);
+      border: 1px solid var(--border);
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -12px rgba(0,0,0,0.65);
+    }
+    .sf-input {
+      background: #070b12;
+      border: 1px solid #263244;
+      border-radius: 0.65rem;
+      padding: 0.55rem 0.75rem;
+      font-size: 0.875rem;
+      color: #f9fafb;
+      width: 100%;
+    }
+    .sf-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(16,185,129,0.2);
+    }
+    .sf-btn {
+      border-radius: 0.65rem;
+      padding: 0.5rem 0.8rem;
+      font-weight: 600;
+      font-size: 0.8rem;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .sf-btn:active { transform: scale(0.97); }
   </style>
 </head>
 <body class="min-h-screen pb-24">
-  <header class="sticky top-0 z-20 bg-slate-950/95 border-b border-slate-800 px-4 py-3 flex items-center justify-between gap-2">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <img src="./icon-192.png" alt="StockFlow" class="w-8 h-8 rounded-lg shrink-0" />
-      <div class="truncate">
-        <h1 class="text-base font-bold leading-tight truncate">StockFlow MX</h1>
-        <p id="backup-status" class="text-[11px] text-slate-400 truncate">Sin respaldo CSV aún</p>
+  <header class="sticky top-0 z-30 backdrop-blur bg-[#090d16]/90 border-b border-slate-800/90 px-4 py-3">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <img src="./icon-192.png" alt="StockFlow" class="w-9 h-9 rounded-xl ring-1 ring-emerald-500/40 shrink-0" />
+        <div class="truncate">
+          <h1 class="text-sm font-extrabold tracking-tight truncate">StockFlow MX</h1>
+          <p id="backup-status" class="text-[11px] text-emerald-400/90 truncate">Sin respaldo CSV aún</p>
+        </div>
       </div>
-    </div>
-    <div class="flex items-center gap-1.5 shrink-0">
-      <button onclick="exportCSV()" class="btn bg-emerald-600 hover:bg-emerald-500 text-xs">CSV</button>
-      <label class="btn bg-slate-800 hover:bg-slate-700 text-xs cursor-pointer">
-        Importar
-        <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
-      </label>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button onclick="exportCSV()" class="sf-btn bg-emerald-600 hover:bg-emerald-500 text-white">CSV</button>
+        <label class="sf-btn bg-slate-800 hover:bg-slate-700 text-slate-100 cursor-pointer">
+          Importar
+          <input type="file" accept=".csv" class="hidden" onchange="importCSV(event)" />
+        </label>
+      </div>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto p-3 space-y-4">
-    <!-- Resumen rápido de alertas -->
-    <section id="alert-banner" class="hidden card p-3 border-amber-500/60 bg-amber-950/30 flex items-center justify-between gap-3">
+  <main class="max-w-3xl mx-auto p-3 space-y-3.5">
+    <!-- Banner de alertas PEPS -->
+    <section id="alert-banner" class="hidden sf-card p-3 border-amber-500/50 bg-amber-950/25 flex items-center justify-between gap-3">
       <div class="text-xs">
-        <p class="font-bold text-amber-300">Alerta de caducidades (≤ 7 días o vencidos)</p>
+        <p class="font-bold text-amber-300">Notificación PEPS activa</p>
         <p id="alert-banner-text" class="text-slate-200"></p>
       </div>
-      <button onclick="switchTab('cad')" class="btn bg-amber-600 hover:bg-amber-500 text-xs shrink-0">Ver lotes</button>
+      <button onclick="switchTab('cad')" class="sf-btn bg-amber-500 hover:bg-amber-400 text-slate-950 shrink-0">Revisar</button>
     </section>
 
-    <!-- Navegación rápida -->
-    <nav class="grid grid-cols-3 gap-2 text-sm">
-      <button id="tab-inv" onclick="switchTab('inv')" class="btn bg-sky-600 text-white">Inventario</button>
-      <button id="tab-tra" onclick="switchTab('tra')" class="btn bg-slate-800 text-slate-200">Traslados (<span id="tra-count">0</span>)</button>
-      <button id="tab-cad" onclick="switchTab('cad')" class="btn bg-slate-800 text-slate-200">Caducidad (<span id="cad-count">0</span>)</button>
+    <!-- Navegación -->
+    <nav class="grid grid-cols-3 gap-2">
+      <button id="tab-inv" onclick="switchTab('inv')" class="sf-btn bg-emerald-500 text-slate-950">Inventario</button>
+      <button id="tab-tra" onclick="switchTab('tra')" class="sf-btn bg-slate-800 text-slate-200">Traslados (<span id="tra-count">0</span>)</button>
+      <button id="tab-cad" onclick="switchTab('cad')" class="sf-btn bg-slate-800 text-slate-200">Caducidad (<span id="cad-count">0</span>)</button>
     </nav>
 
-    <!-- Escáner + Entrada rápida -->
-    <section class="card p-3 space-y-2.5">
+    <!-- Escáner + Modo solo escaneado -->
+    <section class="sf-card p-3.5 space-y-2.5">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <span class="text-xs font-semibold uppercase tracking-wide text-slate-300">Código / Escáner</span>
-        <div class="flex gap-2">
-          <button id="btn-cam" onclick="toggleScanner()" class="btn bg-indigo-600 hover:bg-indigo-500 text-xs">Abrir cámara</button>
-          <button onclick="clearScannerInput()" class="btn bg-slate-700 hover:bg-slate-600 text-xs">Limpiar</button>
+        <div class="flex items-center gap-2">
+          <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Escáner y búsqueda</span>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <button id="btn-only-scanned" onclick="toggleOnlyScanned()" class="sf-btn bg-slate-800 border border-slate-700 text-slate-200">Ver todo</button>
+          <button id="btn-cam" onclick="toggleScanner()" class="sf-btn bg-indigo-600 hover:bg-indigo-500 text-white">Cámara</button>
+          <button onclick="clearScannerInput()" class="sf-btn bg-slate-700 hover:bg-slate-600 text-white">Limpiar</button>
         </div>
       </div>
-      <input id="scan-input" type="text" placeholder="Escanea con lector USB/BT o escribe código/nombre..."
-        class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm focus:outline-none focus:border-sky-500"
-        oninput="renderInventory()" />
-      <div id="reader" class="hidden rounded-lg overflow-hidden border border-slate-700"></div>
+
+      <div class="flex gap-2">
+        <input id="scan-input" type="text" placeholder="Escanea código o escribe nombre..."
+          class="sf-input" oninput="renderInventory()" onkeydown="if(event.key==='Enter'){lookupOpenFood(this.value.trim());}" />
+        <button onclick="lookupOpenFood(document.getElementById('scan-input').value.trim())" class="sf-btn bg-cyan-600 hover:bg-cyan-500 text-white shrink-0">OFF MX</button>
+      </div>
+      <p id="off-status" class="text-[11px] text-slate-400">Autollenado Open Food Facts MX listo al escanear.</p>
+      <div id="reader" class="hidden rounded-xl overflow-hidden border border-slate-700"></div>
     </section>
 
     <!-- TAB 1: INVENTARIO -->
     <section id="view-inv" class="space-y-3">
-      <form id="product-form" onsubmit="saveProduct(event)" class="card p-3.5 space-y-3">
+      <form id="product-form" onsubmit="saveProduct(event)" class="sf-card p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="font-bold text-sm text-sky-300">Alta / Edición rápida de artículo</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-400">Registro de artículo</h2>
           <button type="button" onclick="resetForm()" class="text-xs text-slate-400 hover:text-white">Limpiar</button>
         </div>
         <input type="hidden" id="prod-id" />
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <input id="prod-code" required placeholder="Código de barras / SKU" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm" />
-          <input id="prod-name" required placeholder="Nombre completo del producto" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm" />
-        </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="prod-code" required placeholder="Código de barras" class="sf-input" onblur="lookupOpenFood(this.value.trim())" />
+          <input id="prod-name" required placeholder="Nombre del producto" class="sf-input" />
+        </div>
+
+        <!-- Proporciones / presentación -->
+        <div class="grid grid-cols-3 gap-2">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Zona Tienda</label>
-            <select id="prod-zone-tnd" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm"></select>
+            <label class="block text-[11px] text-slate-400 mb-1">Presentación</label>
+            <select id="prod-unit" class="sf-input">
+              <option value="PZA">PZA</option>
+              <option value="CAJA">CAJA</option>
+              <option value="PAQ">PAQ</option>
+              <option value="CHAROLA">CHAROLA</option>
+              <option value="LT">LT</option>
+              <option value="ML">ML</option>
+              <option value="KG">KG</option>
+              <option value="G">G</option>
+            </select>
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Zona Bodega</label>
-            <select id="prod-zone-bod" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-2.5 py-2 text-sm"></select>
+            <label class="block text-[11px] text-slate-400 mb-1">Contenido/proporción</label>
+            <input id="prod-ratio" placeholder="Ej. 600ml, 12 pzas, 1kg" class="sf-input" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Pzas x caja/paq</label>
+            <input id="prod-pack-qty" type="number" min="1" value="1" class="sf-input" />
+          </div>
+        </div>
+
+        <!-- Zonas: solo códigos/abreviaturas -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Zona Tienda</label>
+            <select id="prod-zone-tnd" class="sf-input"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Zona Bodega</label>
+            <select id="prod-zone-bod" class="sf-input"></select>
           </div>
         </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Stock Tienda</label>
-            <input id="prod-stock-tnd" type="number" min="0" value="0" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm" />
+            <label class="block text-[11px] text-slate-400 mb-1">Stock Tienda</label>
+            <input id="prod-stock-tnd" type="number" min="0" value="0" class="sf-input" />
           </div>
           <div>
-            <label class="block text-xs text-slate-400 mb-1">Stock Bodega (0 = por verificar)</label>
-            <input id="prod-stock-bod" type="number" min="0" value="0" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-sm" />
+            <label class="block text-[11px] text-slate-400 mb-1">Stock Bodega (0 = verificar)</label>
+            <input id="prod-stock-bod" type="number" min="0" value="0" class="sf-input" />
           </div>
         </div>
 
-        <!-- Caducidad PEPS (Lote 1 + Lote 2 opcional) -->
-        <div class="rounded-lg bg-slate-900/70 border border-slate-800 p-2.5 space-y-2">
-          <p class="text-xs font-semibold text-amber-300">Caducidad PEPS (lote próximo + opcional)</p>
+        <!-- Caducidad PEPS -->
+        <div class="rounded-xl bg-[#070b12] border border-slate-800 p-3 space-y-2">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Caducidad PEPS (2 lotes)</p>
           <div class="grid grid-cols-2 gap-2">
             <div>
-              <label class="block text-[11px] text-slate-400">Fecha lote 1</label>
-              <input id="prod-exp1" type="date" class="w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs" />
+              <label class="block text-[10px] text-slate-400">Lote 1 fecha</label>
+              <input id="prod-exp1" type="date" class="sf-input py-1.5 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400">Piezas lote 1</label>
-              <input id="prod-exp1-qty" type="number" min="0" value="0" class="w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs" />
+              <label class="block text-[10px] text-slate-400">Lote 1 piezas</label>
+              <input id="prod-exp1-qty" type="number" min="0" value="0" class="sf-input py-1.5 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400">Fecha lote 2 (opcional)</label>
-              <input id="prod-exp2" type="date" class="w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs" />
+              <label class="block text-[10px] text-slate-400">Lote 2 fecha</label>
+              <input id="prod-exp2" type="date" class="sf-input py-1.5 text-xs" />
             </div>
             <div>
-              <label class="block text-[11px] text-slate-400">Piezas lote 2</label>
-              <input id="prod-exp2-qty" type="number" min="0" value="0" class="w-full rounded bg-slate-950 border border-slate-700 px-2 py-1.5 text-xs" />
+              <label class="block text-[10px] text-slate-400">Lote 2 piezas</label>
+              <input id="prod-exp2-qty" type="number" min="0" value="0" class="sf-input py-1.5 text-xs" />
             </div>
           </div>
         </div>
 
-        <button type="submit" class="btn w-full bg-sky-600 hover:bg-sky-500 text-sm">Guardar artículo</button>
+        <button type="submit" class="sf-btn w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white">Guardar artículo</button>
       </form>
 
       <div id="inventory-list" class="space-y-2"></div>
@@ -133,54 +206,42 @@
 
     <!-- TAB 2: TRASLADOS -->
     <section id="view-tra" class="hidden space-y-3">
-      <div class="card p-3 flex items-center justify-between gap-2">
+      <div class="sf-card p-3.5 flex items-center justify-between gap-2">
         <div>
-          <h2 class="font-bold text-sm text-sky-300">Solicitud de traslado (Bodega → Tienda)</h2>
-          <p class="text-xs text-slate-400">Permite pedir aunque bodega marque 0 (queda pendiente de verificar).</p>
+          <h2 class="text-sm font-bold text-emerald-400">Traslados Bodega → Tienda</h2>
+          <p class="text-xs text-slate-400">Permite solicitar con 0 en bodega como Pendiente de verificar.</p>
         </div>
-        <button onclick="clearTransfers()" class="btn bg-rose-700 hover:bg-rose-600 text-xs">Limpiar lista</button>
+        <button onclick="clearTransfers()" class="sf-btn bg-rose-700 hover:bg-rose-600 text-white">Limpiar</button>
       </div>
       <div id="transfers-list" class="space-y-2"></div>
     </section>
 
     <!-- TAB 3: CADUCIDAD -->
-    <section id="view-cad" class="hidden space-y-2">
-      <div class="card p-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-bold text-sm text-amber-300">Alertas y orden PEPS (lo que caduca primero)</h2>
-        <button onclick="requestNotifPermission()" class="btn bg-slate-700 hover:bg-slate-600 text-xs">Activar avisos locales</button>
+    <section id="view-cad" class="hidden space-y-2.5">
+      <div class="sf-card p-3.5 flex items-center justify-between gap-2">
+        <h2 class="text-sm font-bold text-amber-300">Semáforo PEPS</h2>
+        <button onclick="requestNotifPermission()" class="sf-btn bg-slate-800 hover:bg-slate-700 text-slate-100">Activar avisos</button>
       </div>
       <div id="expiry-list" class="space-y-2"></div>
     </section>
   </main>
 
   <script>
-    const STORAGE_KEY = 'stockflow_mx_v1';
+    const STORAGE_KEY = 'stockflow_mx_v2';
     const ZONAS_TIENDA = [
-      { code: 'TND-A1-REFRI', label: 'A1 · Refrigeradores' },
-      { code: 'TND-A2-REFRES', label: 'A2 · Refrescos y aguas' },
-      { code: 'TND-A3.1-DETERG', label: 'A3.1 · Vasos, detergente, aluminio' },
-      { code: 'TND-A3.2-HIGIENE', label: 'A3.2 · Cloro, jabón, higiene' },
-      { code: 'TND-A4-PAPEL', label: 'A4 · Papel, servilletas, unicel, tapas' },
-      { code: 'TND-A5-SOPAS', label: 'A5 · Sopas, sales, instantáneas' },
-      { code: 'TND-A6-SALSAS', label: 'A6 · Salsas, aceites, enlatados' },
-      { code: 'TND-A7-REPOST', label: 'A7 · Condimentos, harinas, lácteos' },
-      { code: 'TND-A8-DESAY', label: 'A8 · Cafés, leches, tostadas, cereales' },
-      { code: 'TND-A9-VARIOS', label: 'A9 · Vinagre, veladoras, dulces, pañales' }
+      'TND-A1-REFRI', 'TND-A2-REFRES', 'TND-A3.1-DETERG', 'TND-A3.2-HIGIENE',
+      'TND-A4-PAPEL', 'TND-A5-SOPAS', 'TND-A6-SALSAS', 'TND-A7-REPOST',
+      'TND-A8-DESAY', 'TND-A9-VARIOS'
     ];
     const ZONAS_BODEGA = [
-      { code: 'BOD-PB-A1-REFRES', label: 'PB-A1 · Refrescos (piso)' },
-      { code: 'BOD-PB-A2-JUGOS', label: 'PB-A2 · Jugos, hidratantes, lácteos, cloro' },
-      { code: 'BOD-PA-A1-JABON', label: 'PA-A1 · Jabones, pañales, cereales' },
-      { code: 'BOD-PA-A2-GELAT', label: 'PA-A2 · Gelatinas, cafés, sazonadores, harinas' },
-      { code: 'BOD-PA-A3-SOPAS', label: 'PA-A3 · Sopas, cafés' },
-      { code: 'BOD-PA-A4-LICOR', label: 'PA-A4 · Licores' },
-      { code: 'BOD-PA-A5-JBARRA', label: 'PA-A5 · Jabones en barra' },
-      { code: 'BOD-PA-A6-PAPEL', label: 'PA-A6 · Papel, tapas, vasos, servitoallas' },
-      { code: 'BOD-PA-A7-ABARR', label: 'PA-A7 · Salsas, enlatados, aluminio, galletas' },
-      { code: 'BOD-PA-A8-UNICEL', label: 'PA-A8 · Vasos unicel, jabón barra, shampoo' }
+      'BOD-PB-A1-REFRES', 'BOD-PB-A2-JUGOS',
+      'BOD-PA-A1-JABON', 'BOD-PA-A2-GELAT', 'BOD-PA-A3-SOPAS', 'BOD-PA-A4-LICOR',
+      'BOD-PA-A5-JBARRA', 'BOD-PA-A6-PAPEL', 'BOD-PA-A7-ABARR', 'BOD-PA-A8-UNICEL'
     ];
 
     let state = loadState();
+    let onlyScannedMode = false;
+    let lastScannedCode = '';
     let html5QrCode = null;
     let scannerActive = false;
 
@@ -206,81 +267,65 @@
     function updateBackupLabel() {
       const el = document.getElementById('backup-status');
       el.textContent = state.lastBackup
-        ? `Último CSV: ${new Date(state.lastBackup).toLocaleString('es-MX')}`
+        ? `CSV: ${new Date(state.lastBackup).toLocaleString('es-MX')}`
         : 'Sin respaldo CSV aún';
     }
 
-    function daysUntil(dateStr) {
-      if (!dateStr) return null;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(`${dateStr}T00:00:00`);
-      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function expiryBadge(days) {
-      if (days === null) return '';
-      if (days < 0) return `<span class="px-2 py-0.5 rounded bg-rose-900 text-rose-200 text-[11px] font-bold">Vencido (${Math.abs(days)}d)</span>`;
-      if (days <= 3) return `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 text-[11px] font-bold">Crítico: ${days}d</span>`;
-      if (days <= 7) return `<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 text-[11px] font-semibold">Alerta: ${days}d</span>`;
-      if (days <= 15) return `<span class="px-2 py-0.5 rounded bg-sky-950 text-sky-300 text-[11px]">Próximo: ${days}d</span>`;
-      return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${days}d</span>`;
-    }
-
-    function getExpiryRows() {
-      const rows = [];
-      state.inventory.forEach(p => {
-        if (p.exp1) rows.push({ name: p.name, zone: p.zoneTienda, date: p.exp1, qty: p.exp1Qty, lote: 'Lote 1', days: daysUntil(p.exp1) });
-        if (p.exp2) rows.push({ name: p.name, zone: p.zoneTienda, date: p.exp2, qty: p.exp2Qty, lote: 'Lote 2', days: daysUntil(p.exp2) });
-      });
-      return rows.sort((a, b) => a.date.localeCompare(b.date));
-    }
-
-    function updateExpiryAlerts() {
-      const rows = getExpiryRows();
-      const urgent = rows.filter(r => r.days !== null && r.days <= 7);
-      document.getElementById('cad-count').textContent = urgent.length;
-      const banner = document.getElementById('alert-banner');
-      if (urgent.length) {
-        banner.classList.remove('hidden');
-        document.getElementById('alert-banner-text').textContent =
-          `${urgent.length} lote(s) requieren atención (ej. ${urgent[0].name} — ${urgent[0].date}).`;
-      } else {
-        banner.classList.add('hidden');
-      }
-      return urgent;
-    }
-
-    async function requestNotifPermission() {
-      if (!('Notification' in window)) return alert('Este navegador no soporta notificaciones locales.');
-      const perm = await Notification.requestPermission().catch(() => 'denied');
-      alert(perm === 'granted' ? 'Avisos locales activados.' : 'Permiso no concedido.');
-    }
-
-    function notifyExpiringOnOpen() {
-      const urgent = updateExpiryAlerts();
-      if (!urgent.length || !('Notification' in window) || Notification.permission !== 'granted') return;
-      new Notification('StockFlow MX — Caducidades próximas', {
-        body: `${urgent.length} lote(s) vencen en ≤ 7 días o están vencidos (ej. ${urgent[0].name}).`,
-        icon: './icon-192.png'
-      });
-    }
-
     function populateZones() {
-      const tnd = document.getElementById('prod-zone-tnd');
-      const bod = document.getElementById('prod-zone-bod');
-      tnd.innerHTML = ZONAS_TIENDA.map(z => `<option value="${z.code}">${z.code} — ${z.label}</option>`).join('');
-      bod.innerHTML = ZONAS_BODEGA.map(z => `<option value="${z.code}">${z.code} — ${z.label}</option>`).join('');
+      document.getElementById('prod-zone-tnd').innerHTML = ZONAS_TIENDA.map(z => `<option value="${z}">${z}</option>`).join('');
+      document.getElementById('prod-zone-bod').innerHTML = ZONAS_BODEGA.map(z => `<option value="${z}">${z}</option>`).join('');
     }
 
     function switchTab(tab) {
       ['inv', 'tra', 'cad'].forEach(t => {
         document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        btn.className = `btn ${t === tab ? 'bg-sky-600 text-white' : 'bg-slate-800 text-slate-200'}`;
+        document.getElementById(`tab-${t}`).className = `sf-btn ${t === tab ? 'bg-emerald-500 text-slate-950' : 'bg-slate-800 text-slate-200'}`;
       });
       if (tab === 'tra') renderTransfers();
       if (tab === 'cad') renderExpiry();
+    }
+
+    function toggleOnlyScanned() {
+      onlyScannedMode = !onlyScannedMode;
+      const btn = document.getElementById('btn-only-scanned');
+      btn.textContent = onlyScannedMode ? 'Solo escaneado' : 'Ver todo';
+      btn.className = `sf-btn ${onlyScannedMode ? 'bg-cyan-600 text-white' : 'bg-slate-800 border border-slate-700 text-slate-200'}`;
+      renderInventory();
+    }
+
+    async function lookupOpenFood(code) {
+      const clean = (code || '').replace(/\D/g, '');
+      if (clean.length < 8) return;
+      const statusEl = document.getElementById('off-status');
+      statusEl.textContent = `Buscando ${clean} en Open Food Facts MX...`;
+      const endpoints = [
+        `https://mx.openfoodfacts.org/api/v2/product/${clean}.json`,
+        `https://world.openfoodfacts.org/api/v2/product/${clean}.json`
+      ];
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) continue;
+          const data = await res.json();
+          if (data.status === 1 && data.product) {
+            const p = data.product;
+            const name = p.product_name_es || p.product_name || '';
+            const qty = p.quantity || '';
+            if (name && !document.getElementById('prod-name').value) {
+              document.getElementById('prod-name').value = name.trim();
+            }
+            if (qty && !document.getElementById('prod-ratio').value) {
+              document.getElementById('prod-ratio').value = qty.trim();
+            }
+            if (!document.getElementById('prod-code').value) {
+              document.getElementById('prod-code').value = clean;
+            }
+            statusEl.textContent = `Encontrado: ${name || clean} ${qty ? `(${qty})` : ''}`;
+            return;
+          }
+        } catch {}
+      }
+      statusEl.textContent = `Sin coincidencia en Open Food Facts para ${clean}.`;
     }
 
     function saveProduct(e) {
@@ -290,6 +335,9 @@
         id,
         code: document.getElementById('prod-code').value.trim(),
         name: document.getElementById('prod-name').value.trim(),
+        unit: document.getElementById('prod-unit').value,
+        ratio: document.getElementById('prod-ratio').value.trim(),
+        packQty: Number(document.getElementById('prod-pack-qty').value || 1),
         zoneTienda: document.getElementById('prod-zone-tnd').value,
         zoneBodega: document.getElementById('prod-zone-bod').value,
         stockTienda: Number(document.getElementById('prod-stock-tnd').value || 0),
@@ -313,8 +361,11 @@
       document.getElementById('prod-id').value = p.id;
       document.getElementById('prod-code').value = p.code;
       document.getElementById('prod-name').value = p.name;
-      document.getElementById('prod-zone-tnd').value = p.zoneTienda || ZONAS_TIENDA[0].code;
-      document.getElementById('prod-zone-bod').value = p.zoneBodega || ZONAS_BODEGA[0].code;
+      document.getElementById('prod-unit').value = p.unit || 'PZA';
+      document.getElementById('prod-ratio').value = p.ratio || '';
+      document.getElementById('prod-pack-qty').value = p.packQty || 1;
+      document.getElementById('prod-zone-tnd').value = ZONAS_TIENDA.includes(p.zoneTienda) ? p.zoneTienda : ZONAS_TIENDA[0];
+      document.getElementById('prod-zone-bod').value = ZONAS_BODEGA.includes(p.zoneBodega) ? p.zoneBodega : ZONAS_BODEGA[0];
       document.getElementById('prod-stock-tnd').value = p.stockTienda ?? 0;
       document.getElementById('prod-stock-bod').value = p.stockBodega ?? 0;
       document.getElementById('prod-exp1').value = p.exp1 || '';
@@ -327,8 +378,7 @@
 
     function deleteProduct(id) {
       const p = state.inventory.find(x => x.id === id);
-      if (!p) return;
-      if (!confirm(`¿Eliminar "${p.name}" del inventario?`)) return;
+      if (!p || !confirm(`¿Eliminar "${p.name}"?`)) return;
       state.inventory = state.inventory.filter(x => x.id !== id);
       saveState();
       renderInventory();
@@ -342,15 +392,12 @@
     function requestTransfer(id) {
       const p = state.inventory.find(x => x.id === id);
       if (!p) return;
-      const qtyStr = prompt(`¿Cuántas piezas de "${p.name}" deseas solicitar a bodega?`, '8');
-      const qty = Number(qtyStr);
+      const qty = Number(prompt(`Piezas a solicitar de "${p.name}":`, '8'));
       if (!qty || qty <= 0) return;
-
       const pendingVerify = (p.stockBodega || 0) < qty;
       state.transfers.unshift({
         id: String(Date.now()),
         productId: p.id,
-        code: p.code,
         name: p.name,
         zoneTienda: p.zoneTienda,
         zoneBodega: p.zoneBodega,
@@ -359,93 +406,144 @@
       });
       saveState();
       renderTransfers();
-      alert(pendingVerify
-        ? 'Agregado como PENDIENTE DE VERIFICAR en bodega (stock registrado insuficiente).'
-        : 'Solicitud de traslado registrada.');
     }
 
     function clearTransfers() {
-      if (!state.transfers.length) return;
-      if (!confirm('¿Limpiar toda la lista de traslados?')) return;
+      if (!state.transfers.length || !confirm('¿Limpiar traslados?')) return;
       state.transfers = [];
       saveState();
       renderTransfers();
     }
 
+    function daysUntil(dateStr) {
+      if (!dateStr) return null;
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const target = new Date(`${dateStr}T00:00:00`);
+      return Math.ceil((target - today) / 86400000);
+    }
+
+    function expiryBadge(days) {
+      if (days === null) return '';
+      if (days < 0) return `<span class="px-2 py-0.5 rounded bg-rose-900 text-rose-200 text-[10px] font-bold">Vencido ${Math.abs(days)}d</span>`;
+      if (days <= 3) return `<span class="px-2 py-0.5 rounded bg-rose-950 text-rose-300 text-[10px] font-bold">Crítico ${days}d</span>`;
+      if (days <= 7) return `<span class="px-2 py-0.5 rounded bg-amber-950 text-amber-300 text-[10px] font-semibold">Alerta ${days}d</span>`;
+      if (days <= 15) return `<span class="px-2 py-0.5 rounded bg-cyan-950 text-cyan-300 text-[10px]">Próximo ${days}d</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px]">${days}d</span>`;
+    }
+
+    function getExpiryRows() {
+      const rows = [];
+      state.inventory.forEach(p => {
+        if (p.exp1) rows.push({ name: p.name, zone: p.zoneTienda, date: p.exp1, qty: p.exp1Qty, lote: 'L1', days: daysUntil(p.exp1) });
+        if (p.exp2) rows.push({ name: p.name, zone: p.zoneTienda, date: p.exp2, qty: p.exp2Qty, lote: 'L2', days: daysUntil(p.exp2) });
+      });
+      return rows.sort((a, b) => a.date.localeCompare(b.date));
+    }
+
+    function updateExpiryAlerts() {
+      const urgent = getExpiryRows().filter(r => r.days !== null && r.days <= 7);
+      document.getElementById('cad-count').textContent = urgent.length;
+      const banner = document.getElementById('alert-banner');
+      if (urgent.length) {
+        banner.classList.remove('hidden');
+        document.getElementById('alert-banner-text').textContent = `${urgent.length} lote(s) por vencer/vencidos (${urgent[0].name}).`;
+      } else {
+        banner.classList.add('hidden');
+      }
+      return urgent;
+    }
+
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) return alert('Sin soporte de notificaciones.');
+      const perm = await Notification.requestPermission().catch(() => 'denied');
+      alert(perm === 'granted' ? 'Notificaciones activadas.' : 'Permiso denegado.');
+    }
+
+    function notifyExpiringOnOpen() {
+      const urgent = updateExpiryAlerts();
+      if (!urgent.length || !('Notification' in window) || Notification.permission !== 'granted') return;
+      new Notification('StockFlow MX', {
+        body: `${urgent.length} lote(s) en alerta PEPS (ej. ${urgent[0].name}).`,
+        icon: './icon-192.png'
+      });
+    }
+
     function renderInventory() {
       const q = (document.getElementById('scan-input').value || '').toLowerCase().trim();
       const list = document.getElementById('inventory-list');
-      const filtered = state.inventory.filter(p =>
+      let filtered = state.inventory.filter(p =>
         !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) ||
         (p.zoneTienda || '').toLowerCase().includes(q) || (p.zoneBodega || '').toLowerCase().includes(q)
       );
+      if (onlyScannedMode) {
+        const target = q || lastScannedCode.toLowerCase();
+        filtered = target ? filtered.filter(p => p.code.toLowerCase() === target || p.name.toLowerCase().includes(target)) : [];
+      }
 
       if (!filtered.length) {
-        list.innerHTML = `<div class="card p-4 text-center text-sm text-slate-400">Sin artículos que coincidan.</div>`;
+        list.innerHTML = `<div class="sf-card p-4 text-center text-xs text-slate-400">${onlyScannedMode ? 'Modo solo escaneado: escanea un código para verlo.' : 'Sin artículos.'}</div>`;
         return;
       }
 
-      list.innerHTML = filtered.map(p => {
-        const d1 = daysUntil(p.exp1);
-        return `
-          <div class="card p-3 space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <p class="font-bold text-sm leading-snug">${escapeHtml(p.name)}</p>
-                <p class="text-xs text-slate-400">${escapeHtml(p.code)} · ${p.zoneTienda} → ${p.zoneBodega}</p>
-              </div>
-              <div class="flex gap-1 shrink-0">
-                <button onclick="requestTransfer('${p.id}')" class="btn bg-sky-700 hover:bg-sky-600 text-xs">Pedir</button>
-                <button onclick="editProduct('${p.id}')" class="btn bg-slate-700 hover:bg-slate-600 text-xs">Editar</button>
-                <button onclick="deleteProduct('${p.id}')" class="btn bg-rose-700 hover:bg-rose-600 text-xs">Borrar</button>
-              </div>
+      list.innerHTML = filtered.map(p => `
+        <div class="sf-card p-3 space-y-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-sm truncate">${escapeHtml(p.name)}</p>
+              <p class="text-[11px] text-slate-400">${escapeHtml(p.code)} · ${p.unit || 'PZA'} ${p.ratio ? `(${escapeHtml(p.ratio)})` : ''} · x${p.packQty || 1}</p>
+              <p class="text-[11px] text-emerald-400/90">${p.zoneTienda} → ${p.zoneBodega}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 text-xs">
-              <span class="px-2 py-0.5 rounded bg-slate-900">Tienda: <b>${p.stockTienda}</b></span>
-              <span class="px-2 py-0.5 rounded bg-slate-900">Bodega: <b>${p.stockBodega}</b></span>
-              ${p.exp1 ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-slate-200">Lote 1: ${p.exp1} (${p.exp1Qty})</span> ${expiryBadge(d1)}` : ''}
-              ${p.exp2 ? `<span class="px-2 py-0.5 rounded bg-slate-900 text-slate-300">Lote 2: ${p.exp2} (${p.exp2Qty})</span>` : ''}
+            <div class="flex gap-1 shrink-0">
+              <button onclick="requestTransfer('${p.id}')" class="sf-btn bg-sky-700 hover:bg-sky-600 text-white">Pedir</button>
+              <button onclick="editProduct('${p.id}')" class="sf-btn bg-slate-700 hover:bg-slate-600 text-white">Editar</button>
+              <button onclick="deleteProduct('${p.id}')" class="sf-btn bg-rose-700 hover:bg-rose-600 text-white">Borrar</button>
             </div>
           </div>
-        `;
-      }).join('');
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-slate-900">TND: <b>${p.stockTienda}</b></span>
+            <span class="px-2 py-0.5 rounded bg-slate-900">BOD: <b>${p.stockBodega}</b></span>
+            ${p.exp1 ? `<span class="px-2 py-0.5 rounded bg-slate-900">L1: ${p.exp1} (${p.exp1Qty})</span> ${expiryBadge(daysUntil(p.exp1))}` : ''}
+            ${p.exp2 ? `<span class="px-2 py-0.5 rounded bg-slate-900">L2: ${p.exp2} (${p.exp2Qty})</span>` : ''}
+          </div>
+        </div>
+      `).join('');
     }
 
     function renderTransfers() {
       document.getElementById('tra-count').textContent = state.transfers.length;
       const list = document.getElementById('transfers-list');
       if (!state.transfers.length) {
-        list.innerHTML = `<div class="card p-4 text-center text-sm text-slate-400">No hay traslados pendientes.</div>`;
+        list.innerHTML = `<div class="sf-card p-4 text-center text-xs text-slate-400">Sin traslados.</div>`;
         return;
       }
       list.innerHTML = state.transfers.map(t => `
-        <div class="card p-3 flex items-center justify-between gap-3">
+        <div class="sf-card p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
             <p class="font-semibold text-sm truncate">${escapeHtml(t.name)}</p>
-            <p class="text-xs text-slate-400">${t.zoneBodega} → ${t.zoneTienda} · Cant: <b>${t.qty}</b></p>
+            <p class="text-[11px] text-slate-400">${t.zoneBodega} → ${t.zoneTienda} · <b>${t.qty}</b></p>
           </div>
-          ${t.pendingVerify
-            ? `<span class="shrink-0 text-[11px] px-2 py-1 rounded bg-amber-900/70 text-amber-200 font-semibold">Pendiente de verificar</span>`
-            : `<span class="shrink-0 text-[11px] px-2 py-1 rounded bg-emerald-900/70 text-emerald-200 font-semibold">Listo</span>`}
+          <span class="shrink-0 text-[10px] px-2 py-1 rounded font-semibold ${t.pendingVerify ? 'bg-amber-950 text-amber-300' : 'bg-emerald-950 text-emerald-300'}">
+            ${t.pendingVerify ? 'Pendiente de verificar' : 'Listo'}
+          </span>
         </div>
       `).join('');
     }
 
     function renderExpiry() {
-      const list = document.getElementById('expiry-list');
       const rows = getExpiryRows();
+      const list = document.getElementById('expiry-list');
       if (!rows.length) {
-        list.innerHTML = `<div class="card p-4 text-center text-sm text-slate-400">Sin fechas de caducidad registradas.</div>`;
+        list.innerHTML = `<div class="sf-card p-4 text-center text-xs text-slate-400">Sin caducidades registradas.</div>`;
         return;
       }
       list.innerHTML = rows.map(r => `
-        <div class="card p-3 flex items-center justify-between gap-2 text-sm">
+        <div class="sf-card p-3 flex items-center justify-between gap-2">
           <div class="min-w-0">
-            <p class="font-semibold truncate">${escapeHtml(r.name)}</p>
-            <p class="text-xs text-slate-400">${r.zone} · ${r.lote} · ${r.qty} pzas</p>
+            <p class="font-semibold text-sm truncate">${escapeHtml(r.name)}</p>
+            <p class="text-[11px] text-slate-400">${r.zone} · ${r.lote} · ${r.qty} pzas</p>
           </div>
           <div class="text-right shrink-0 space-y-1">
-            <p class="font-bold text-slate-100">${r.date}</p>
+            <p class="text-xs font-bold">${r.date}</p>
             ${expiryBadge(r.days)}
           </div>
         </div>
@@ -453,14 +551,11 @@
     }
 
     function exportCSV() {
-      const headers = ['id','code','name','zoneTienda','zoneBodega','stockTienda','stockBodega','exp1','exp1Qty','exp2','exp2Qty'];
+      const headers = ['id','code','name','unit','ratio','packQty','zoneTienda','zoneBodega','stockTienda','stockBodega','exp1','exp1Qty','exp2','exp2Qty'];
       const lines = [headers.join(',')];
-      state.inventory.forEach(p => {
-        lines.push(headers.map(h => `"${String(p[h] ?? '').replace(/"/g, '""')}"`).join(','));
-      });
-      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      state.inventory.forEach(p => lines.push(headers.map(h => `"${String(p[h] ?? '').replace(/"/g,'""')}"`).join(',')));
       const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
       a.download = `stockflow-respaldo-${new Date().toISOString().slice(0,10)}.csv`;
       a.click();
       state.lastBackup = Date.now();
@@ -474,26 +569,21 @@
       reader.onload = () => {
         const rows = reader.result.split(/\r?\n/).filter(Boolean).slice(1);
         const imported = rows.map(line => {
-          const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(s => s.replace(/^"|"$/g, '').replace(/""/g, '"')) || [];
+          const cols = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g)?.map(s => s.replace(/^"|"$/g,'').replace(/""/g,'"')) || [];
           return {
             id: cols[0] || String(Date.now() + Math.random()),
-            code: cols[1] || '',
-            name: cols[2] || 'Sin nombre',
-            zoneTienda: cols[3] || ZONAS_TIENDA[0].code,
-            zoneBodega: cols[4] || ZONAS_BODEGA[0].code,
-            stockTienda: Number(cols[5] || 0),
-            stockBodega: Number(cols[6] || 0),
-            exp1: cols[7] || '',
-            exp1Qty: Number(cols[8] || 0),
-            exp2: cols[9] || '',
-            exp2Qty: Number(cols[10] || 0)
+            code: cols[1] || '', name: cols[2] || 'Sin nombre', unit: cols[3] || 'PZA',
+            ratio: cols[4] || '', packQty: Number(cols[5] || 1),
+            zoneTienda: cols[6] || ZONAS_TIENDA[0], zoneBodega: cols[7] || ZONAS_BODEGA[0],
+            stockTienda: Number(cols[8] || 0), stockBodega: Number(cols[9] || 0),
+            exp1: cols[10] || '', exp1Qty: Number(cols[11] || 0),
+            exp2: cols[12] || '', exp2Qty: Number(cols[13] || 0)
           };
         });
         if (imported.length) {
           state.inventory = imported;
           saveState();
           renderInventory();
-          alert(`Importados ${imported.length} artículos.`);
         }
       };
       reader.readAsText(file);
@@ -503,7 +593,7 @@
       const box = document.getElementById('reader');
       const btn = document.getElementById('btn-cam');
       if (!scannerActive) {
-        if (!window.Html5Qrcode) return alert('Escáner aún cargando, intenta en 2 segundos.');
+        if (!window.Html5Qrcode) return alert('Escáner cargando...');
         box.classList.remove('hidden');
         html5QrCode = new Html5Qrcode('reader');
         try {
@@ -511,28 +601,31 @@
             { facingMode: 'environment' },
             { fps: 10, qrbox: { width: 240, height: 120 } },
             (decodedText) => {
-              document.getElementById('scan-input').value = decodedText;
-              document.getElementById('prod-code').value = decodedText;
+              lastScannedCode = decodedText.trim();
+              document.getElementById('scan-input').value = lastScannedCode;
+              document.getElementById('prod-code').value = lastScannedCode;
+              lookupOpenFood(lastScannedCode);
               renderInventory();
               toggleScanner();
             }
           );
           scannerActive = true;
-          btn.textContent = 'Cerrar cámara';
+          btn.textContent = 'Cerrar';
         } catch {
           box.classList.add('hidden');
-          alert('No se pudo abrir la cámara. Puedes usar el campo de texto o un lector externo.');
+          alert('No se pudo abrir la cámara.');
         }
       } else {
         await html5QrCode.stop().catch(() => {});
         html5QrCode.clear().catch(() => {});
         box.classList.add('hidden');
         scannerActive = false;
-        btn.textContent = 'Abrir cámara';
+        btn.textContent = 'Cámara';
       }
     }
 
     function clearScannerInput() {
+      lastScannedCode = '';
       document.getElementById('scan-input').value = '';
       renderInventory();
     }
