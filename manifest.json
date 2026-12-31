@@ -1,4 +1,5 @@
 {
+  "id": "./",
   "name": "StockFlow MX | Almacén y Tienda",
   "short_name": "StockFlow MX",
   "description": "PWA de control de inventario, traslados y caducidades para miscelánea.",
